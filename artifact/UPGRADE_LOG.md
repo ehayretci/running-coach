@@ -88,3 +88,4 @@ Spec: (1) rest mode fully blue palette (bg, surfaces, zones, done states), goal 
 - 29 Nov v27: calendar arrows at sides (.calwrap), fixed-row alignment in month cells and year mini cells, goal target validation (pace 2:30–12:00/km, ≤ +8 VDOT over current), 'Now ≈' hint, Suggest race day (Claude via sample, deterministic fallback).
 - 29 Nov v29: logo (artifact/logo.png) as CSS mask in desktop top bar + loading state; page favicon (data URI). claude.ai tab icon can't be replaced from the page.
 - 29 Nov: artifact/app-icon.png (1024px, blue rest-mode gradient + white logo) for the phone home-screen shortcut.
+- 29 Nov v30: artifact tab icon set to 'running' (claude.ai generic icon set; custom images not supported).
