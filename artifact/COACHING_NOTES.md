@@ -1,6 +1,7 @@
 # Running Coach: coaching notes
 
-**Goal:** read db `coach/goal` (set by Erim on the Goal tab: name, distance, target time, race date, training start) before every weekly plan, and plan towards it. Current goal: Sub 20 5K, 19:59 on 10 Dec 2026.
+**Goals and modes:** db `coach/goal` = {current, past}. With a current goal (goal mode), plan full weeks towards it. With no current goal (rest mode), do NOT plan weeks: only plan a single day when Erim asks, written into `weeks/<monday>` as that one session.
+**Past goals:** Sub 20 min 5K, 2–28 Nov 2026, COMPLETED: 5K in 19:46 at Regent's Park (target 19:59).
 
 These rules come from Erim's first two weeks of training (2–13 Nov 2026). They are read before every weekly plan, and the app also sends them to the coach.
 
@@ -29,6 +30,7 @@ These rules come from Erim's first two weeks of training (2–13 Nov 2026). They
 - **Shoes:** Cloudmonsters hurt his soles at easy pace (15 Nov). Easy and recovery runs go in Vomeros; Cloudmonsters only for tempo or faster.
 - **Cadence improving:** 178 spm on the easy 8 km on 15 Nov (was 162–173). Keep cueing it.
 - **Tempo felt great when fresh** (10 Nov: "never had any aching"). He responds well to threshold work.
+- **Race 28 Nov:** 5K in 19:46 (5.08 km in 20:12, HR 194 avg, 412 W). Sub-20 done a week early.
 - **Fitness on 13 Nov:** VDOT about 47–48 (tempo 4:23 at 88% of max HR; 800s at about 4:05). That predicts about 20:30–21:00. The 2 Nov baseline (22:04) was sub-maximal.
 
 ## Format preferences
@@ -40,3 +42,4 @@ These rules come from Erim's first two weeks of training (2–13 Nov 2026). They
 - Planned km include warm-up, strides, recoveries and cool-down.
 - Keep text short: no "why" explanations, 1–3 tips per run, and shoe names only.
 - Run analysis covers only that run. The goal outlook belongs on the Goal page.
+- App wording: "skipped" (never "missed"). No small explanatory texts in the UI.

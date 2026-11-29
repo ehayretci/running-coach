@@ -1,6 +1,6 @@
 {
  "weekStart": "2026-11-23",
- "notes": "5K race Sat 28 Nov, Regent's Park: test the progress, aim for a PB (20:57). Football stays Sunday. Mon and Fri rest. Wednesday's goal-pace session replaced by a short sharpener.",
+ "notes": "5K race Sat 28 Nov, Regent's Park: test the progress, aim for a PB (20:57). Football stays Sunday. Mon and Fri rest. Wednesday's goal-pace session replaced by a short sharpener. Goal completed 28 Nov: 5K in 19:46. Sunday match removed.",
  "summary": "Week 4 of 6: race week. 5K race Saturday, football Sunday. 26.7 km running + ≈5 km football.",
  "sessions": [
   {
@@ -288,27 +288,6 @@
    "powerMax": 405,
    "hrMin": 180,
    "hrMax": 200,
-   "why": ""
-  },
-  {
-   "id": "w4-sun",
-   "date": "2026-11-29",
-   "type": "football",
-   "title": "6-a-side football (≈5 km)",
-   "distanceKm": 5,
-   "details": "Match play, the day after the race: play easier, skip all-out sprints if calves are sore · 10 min stretching after.",
-   "shoe": "none",
-   "tips": [
-    "Warm up 10 min: jog, leg swings.",
-    "Calves tight? Play in goal or sit out the last 15 min."
-   ],
-   "segments": [],
-   "paceMin": 0,
-   "paceMax": 0,
-   "powerMin": 0,
-   "powerMax": 0,
-   "hrMin": 170,
-   "hrMax": 195,
    "why": ""
   }
  ],

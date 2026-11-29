@@ -65,3 +65,17 @@ Requests: (a) route map + per-second data from the raw FIT file; (b) new first t
 - Published v19 (Garmin 8 tools). coach/goal created (v1, Sub 20 5K). Phase 2 complete; live check of watch-file size pending Erim opening the page.
 - 20 Nov v21: Week is default tab; header brand/countdown removed (header hidden on mobile); Records hero removed, 'All-time', 'Best since starting <goal name>' in accent; streams fetched in 800-record pages (retry 300) — long runs (>~38 min) had failed with 5000-record pages. 10 runs were missing streams.
 - 27 Nov v23: notes on sessions without a run (missed/upcoming) → db notes/<date>; shown in day drawer; sent to coach context.
+
+## Phase 3 (29 Nov): goal completed → long-term app with modes
+Goal "Sub 20 min 5K" COMPLETED 28 Nov (race 25222652343, 5K best 19:46 = 1185.5 s). Sunday 29 Nov match removed (weeks/2026-11-23 v4).
+New coach/goal schema: {current: null|{id,name,distanceM,targetS,startDate,date}, past:[{...,endDate,status,result:{s,runId,date}}]} — file scratchpad/goal-new.json; write after publish.
+Spec:
+1. Modes: goal mode (current set) vs rest mode (current null). Rest mode accent = blue.
+2. Goal tab: past goals list (status Completed, dates, days taken, result vs target); "Start new goal" button in rest mode.
+3. Week tab renamed "Training". Rest mode: no weekly plan; days show runs (pending → log), plus any single-day sessions Claude writes on request (weeks/<monday> partial sessions).
+4. "missed" → "skipped" everywhere.
+5. Calendar: add Year view (3 months on screen), goals as continuous streaks; Month view stays.
+6. Stats: goal-agnostic (no X-equivalent chart, no goal pace/power refs), current VO2max + last-updated visible.
+7. Records: All-time unchanged; per-goal "Best during <goal>" collapsible (closed by default).
+8. UI: less AI-looking, gradients (muted green/teal-blue/purple/orange) as inspiration, no explanatory small texts, no repeated info.
+- 29 Nov v24 published: modes (goal/rest, blue accent in rest), Goal tab with goal cards + start/edit/complete/end, Training tab, Month/Year calendar with goal streaks, goal-agnostic Stats (VO2max + date in header), Records 'Best during <goal>' folds, skipped wording, softer UI text. coach/goal v3 = new schema (sub-20 completed 19:46). insights v8. PHASE 3 DONE.
