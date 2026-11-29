@@ -42,4 +42,4 @@ These rules come from Erim's first two weeks of training (2–13 Nov 2026). They
 - Planned km include warm-up, strides, recoveries and cool-down.
 - Keep text short: no "why" explanations, 1–3 tips per run, and shoe names only.
 - Run analysis covers only that run. The goal outlook belongs on the Goal page.
-- App wording: "skipped" (never "missed"). No small explanatory texts in the UI.
+- App wording: "skipped" (never "missed"). No small explanatory texts and no "e.g." example placeholders in the UI.
