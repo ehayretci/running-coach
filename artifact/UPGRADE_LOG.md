@@ -87,3 +87,4 @@ Spec: (1) rest mode fully blue palette (bg, surfaces, zones, done states), goal 
 - 29 Nov v26: goals single column, full-screen goal overview in goal palette (.goal-theme), icon close/back, overview stats (runs, total, average, VO2max change), delete via two taps (confirm() blocked in sandbox), no Mark completed, pills use short names (S20-5K).
 - 29 Nov v27: calendar arrows at sides (.calwrap), fixed-row alignment in month cells and year mini cells, goal target validation (pace 2:30–12:00/km, ≤ +8 VDOT over current), 'Now ≈' hint, Suggest race day (Claude via sample, deterministic fallback).
 - 29 Nov v29: logo (artifact/logo.png) as CSS mask in desktop top bar + loading state; page favicon (data URI). claude.ai tab icon can't be replaced from the page.
+- 29 Nov: artifact/app-icon.png (1024px, blue rest-mode gradient + white logo) for the phone home-screen shortcut.
