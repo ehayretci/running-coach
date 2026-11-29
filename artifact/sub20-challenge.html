@@ -258,6 +258,9 @@ tr[data-open]:hover td { background: var(--surface-2); }
 .goalform label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--fg-2); }
 .goalform input, .goalform select { font: inherit; font-size: 1rem; color: var(--fg); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-width: 0; width: 100%; box-sizing: border-box; }
 .goalform { display: flex; flex-direction: column; gap: 12px; }
+.goalform .hint { font-size: 0.75rem; color: var(--muted); }
+.goalform .inrow { display: flex; gap: 6px; align-items: center; }
+.goalform .inrow input { flex: 1; }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 0.9rem; }
 .kv dt { color: var(--fg-2); }
 .kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -486,6 +489,19 @@ body { background: radial-gradient(900px 520px at 50% -260px, color-mix(in srgb,
   --tint1: #2c7558; --tint2: #6b7a35; --tint3: #285c78; --tint-amt: 30%; }
 .goal-theme { --i1: color-mix(in srgb, var(--accent) 60%, #ffffff); --i2: color-mix(in srgb, var(--accent) 75%, #000000); color: var(--fg); }
 .goal-theme .chart .bar { fill: var(--accent); }
+
+.calwrap { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; gap: 8px; align-items: center; }
+@media (max-width: 640px) { .calwrap { grid-template-columns: 24px minmax(0, 1fr) 24px; gap: 4px; margin-inline: -8px; } }
+.calarrow { align-self: stretch; border: 0; border-radius: 12px; background: none; color: var(--muted); display: grid; place-items: center; padding: 0; }
+.calarrow:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); }
+/* Calendar numbers: fixed rows so they line up across cells */
+.cell { display: grid; grid-template-rows: 16px 20px 16px auto; align-content: start; gap: 2px; }
+.cell .d, .cell .r, .cell .rp { line-height: 1; align-self: center; }
+.cell .r { font-size: 1.05rem; }
+.mc { display: grid; grid-template-rows: 1fr; place-items: center; }
+.mc { height: 40px; }
+.mc span { line-height: 1; transform: translateY(-5px); }
+.mc .km { position: absolute; bottom: 6px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; transform: none; opacity: calc(0.45 + var(--s) * 0.55); }
 </style>
 
 <header class="top">
@@ -1394,8 +1410,9 @@ function renderCalendar() {
   const sub = mode === "month" ? fdate(first + "-01", { month: "long" }) : `${fdate(first + "-01", { month: "long" })} – ${fdate(lastM + "-01", { month: "long" })}`;
   let h = `<div class="week-head"><div class="caltitle"><div class="yr">${y1 === y2 ? y1 : `${y1}–${y2.slice(2)}`}</div><div class="mo">${esc(sub)}</div></div>
     <div class="calnav"><div class="seg icons" role="group" aria-label="Calendar view"><button type="button" data-act="cal-mode" data-mode="month" aria-pressed="${mode === "month"}">${icon("month")}<span>Month</span></button><button type="button" data-act="cal-mode" data-mode="year" aria-pressed="${mode === "year"}">${icon("year")}<span>Year</span></button></div>
-    <button type="button" class="btn small" data-act="cal-step" data-step="-1" aria-label="Previous">‹</button><button type="button" class="btn small" data-act="cal-step" data-step="1" aria-label="Next">›</button></div></div>${banners()}${pendingBanner()}`;
-  return h + (mode === "month" ? monthGrid(first, t) : `<div class="year">${[0, 1, 2].map((i) => miniMonth(monthAdd(first, i), t)).join("")}</div>`);
+    </div></div>${banners()}${pendingBanner()}`;
+  const arrow = (n) => `<button type="button" class="calarrow" data-act="cal-step" data-step="${n}" aria-label="${n < 0 ? "Previous" : "Next"}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${n < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  return h + `<div class="calwrap">${arrow(-1)}<div class="calbody">${mode === "month" ? monthGrid(first, t) : `<div class="year">${[0, 1, 2].map((i) => miniMonth(monthAdd(first, i), t)).join("")}</div>`}</div>${arrow(1)}</div>`;
 }
 function monthGrid(ym, t) {
   const start = monday(ym + "-01"), end = addDays(monday(monthEnd(ym)), 6);
@@ -1821,6 +1838,50 @@ function renderGoal() {
   if (past.length) h += `<h2 class="sec-h">Past goals</h2><section class="goallist">${past.map(goalCard).join("")}</section>`;
   return h;
 }
+/** Current predicted time for a distance (VDOT from recent runs). */
+function nowTime(ds) {
+  const m = ds === "custom" ? Number(S.goalDraft["g-km"] || 0) * 1000 : Number(ds);
+  const p = prediction();
+  return p && m >= 1000 ? predictS(p.v, m) : null;
+}
+/** Is the target a sensible time for this distance and this runner? Returns an error or null. */
+function targetProblem(distanceM, targetS) {
+  const pace = targetS / (distanceM / 1000);
+  if (pace < 150 || pace > 720) return "That pace isn't realistic for this distance.";
+  const p = prediction();
+  if (p) {
+    const gap = vdot(distanceM, targetS) - p.v;
+    if (gap > 8) return `Too far from current fitness: you're at about ${hms(predictS(p.v, distanceM))}. Aim within ${hms(predictS(p.v + 8, distanceM))}.`;
+  }
+  return null;
+}
+function readGoalForm() {
+  const v = (id) => document.getElementById(id)?.value ?? "";
+  const ds = v("g-dist");
+  return { name: v("g-name").trim(), distanceM: ds === "custom" ? Number(v("g-km")) * 1000 : Number(ds), targetS: parseHms(v("g-time")), date: v("g-date"), startDate: v("g-start") };
+}
+async function suggestDate() {
+  for (const id of ["g-name", "g-dist", "g-km", "g-time", "g-start", "g-date"]) { const el = document.getElementById(id); if (el) S.goalDraft[id] = el.value; }
+  const f = readGoalForm();
+  if (!(f.distanceM >= 1000) || !f.targetS) { S.goalErr = "Set distance and target time first."; render(); return; }
+  const prob = targetProblem(f.distanceM, f.targetS); if (prob) { S.goalErr = prob; render(); return; }
+  const start = /^\d{4}-\d\d-\d\d$/.test(f.startDate) ? f.startDate : today();
+  const p = prediction();
+  const need = p ? vdot(f.distanceM, f.targetS) - p.v : 2;
+  const weeks = Math.min(52, Math.max(3, Math.ceil(Math.max(0, need) / 0.35) + 1));
+  let date = addDays(start, weeks * 7 - wday(addDays(start, weeks * 7)) + 5); // that week's Saturday
+  S.goalErr = null;
+  if (S.sample) {
+    const ctl = new AbortController(); S.busy = { kind: "suggest", ctl }; render();
+    try {
+      const prompt = `${COACH()}\n\n${context(monday(today()), today())}\n\nNEW GOAL: ${distLabel(f.distanceM)} in ${fmtT(f.targetS)}, training from ${start}. Current fitness is in the data above (VDOT ${p ? p.v.toFixed(1) : "unknown"}, goal needs ${vdot(f.distanceM, f.targetS).toFixed(1)}). Suggest a realistic race date: enough weeks to close the gap safely (typical gains 0.3–0.5 VDOT/week, minus a taper week), at least 3 weeks after the start, preferably a Saturday or Sunday. Reply with only this JSON: {"date":"YYYY-MM-DD"}`;
+      const o = await S.sample.json(prompt, { cache: false, signal: ctl.signal });
+      if (/^\d{4}-\d\d-\d\d$/.test(o?.date || "") && o.date > addDays(start, 13)) date = o.date;
+    } catch (e) { console.warn("suggest", e); }
+    S.busy = null;
+  }
+  S.goalDraft["g-date"] = date; render();
+}
 function goalForm() {
   const D = S.goalDraft, dv = (id, d) => (D[id] != null ? D[id] : d);
   const cur = GOALS.current;
@@ -1831,9 +1892,9 @@ function goalForm() {
     <div class="grid2">
       <label>Distance<select id="g-dist">${DISTS.map(([m, l]) => `<option value="${m}"${String(m) === dsel ? " selected" : ""}>${l}</option>`).join("")}<option value="custom"${dsel === "custom" ? " selected" : ""}>Other</option></select></label>
       ${dsel === "custom" ? `<label>Km<input id="g-km" type="number" min="1" max="100" step="0.1" value="${esc(dv("g-km", cur && !known ? +(cur.distanceM / 1000).toFixed(2) : ""))}"></label>` : ""}
-      <label>Target time<input id="g-time" type="text" inputmode="numeric" value="${esc(dv("g-time", cur ? hms(cur.targetS) : ""))}" placeholder="mm:ss"></label>
+      <label>Target time<input id="g-time" type="text" inputmode="numeric" value="${esc(dv("g-time", cur ? hms(cur.targetS) : ""))}" placeholder="${nowTime(dsel) ? esc(hms(nowTime(dsel))) : "mm:ss"}">${nowTime(dsel) ? `<span class="hint">Now ≈ ${esc(hms(nowTime(dsel)))}</span>` : ""}</label>
       <label>Start<input id="g-start" type="date" value="${esc(dv("g-start", cur?.startDate || today()))}"></label>
-      <label>Race day<input id="g-date" type="date" value="${esc(dv("g-date", cur?.date || ""))}"></label>
+      <label>Race day<span class="inrow"><input id="g-date" type="date" value="${esc(dv("g-date", cur?.date || ""))}"><button type="button" class="btn small" data-act="suggest-date" ${S.busy ? "disabled" : ""}>${S.busy?.kind === "suggest" ? "…" : "Suggest"}</button></span></label>
     </div>
     ${S.goalErr ? `<p class="small" style="color:var(--bad)">${esc(S.goalErr)}</p>` : ""}
     <div class="form-actions"><button class="btn primary" data-act="save-goal">${cur ? "Save" : "Start goal"}</button>${cur ? `<button class="btn" data-act="end-goal" data-status="ended">End goal</button><button class="btn danger" data-act="delete-goal" data-goal="${esc(cur.id)}">${S.confirmDelete === cur.id ? "Tap again to delete" : "Delete"}</button>` : `<button class="btn" data-act="edit-goal">Cancel</button>`}</div></section>`;
@@ -1852,6 +1913,7 @@ async function saveGoal() {
   if (!name) { S.goalErr = "Give the goal a name."; render(); return; }
   if (!(distanceM >= 1000)) { S.goalErr = "Distance must be 1 km or more."; render(); return; }
   if (!targetS) { S.goalErr = "Target time as mm:ss or h:mm:ss."; render(); return; }
+  const prob = targetProblem(distanceM, targetS); if (prob) { S.goalErr = prob; render(); return; }
   if (!/^\d{4}-\d\d-\d\d$/.test(date) || !/^\d{4}-\d\d-\d\d$/.test(startDate) || startDate >= date) { S.goalErr = "Race day must be after the start."; render(); return; }
   const id = GOALS.current?.id || "g" + Date.now().toString(36);
   writeGoals({ current: { id, name, distanceM, targetS, startDate, date }, past: GOALS.past });
@@ -1992,6 +2054,7 @@ document.addEventListener("click", (e) => {
   if (a === "close") { S.drawer = null; render(); }
   else if (a === "stop") { S.busy?.ctl?.abort(); }
   else if (a === "dismiss-sample") { S.sampleErr = null; render(); }
+  else if (a === "suggest-date") { suggestDate(); }
   else if (a === "open-goal") { S.drawer = { goal: act.dataset.goal }; render(); }
   else if (a === "delete-goal") { deleteGoal(act.dataset.goal); }
   else if (a === "back") { S.drawer = S.drawer?.back || null; render(); }
