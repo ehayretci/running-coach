@@ -1,6 +1,7 @@
 # Running Coach: coaching notes
 
 **Goals and modes:** db `coach/goal` = {current, past}. With a current goal (goal mode), plan full weeks towards it. With no current goal (rest mode), do NOT plan weeks: only plan a single day when Erim asks, written into `weeks/<monday>` as that one session.
+**Next:** rest mode through December (easy, unplanned runs). In January, back in London, start a 10K goal.
 **Past goals:** Sub 20 min 5K, 2–28 Nov 2026, COMPLETED: 5K in 19:46 at Regent's Park (target 19:59).
 
 These rules come from Erim's first two weeks of training (2–13 Nov 2026). They are read before every weekly plan, and the app also sends them to the coach.
