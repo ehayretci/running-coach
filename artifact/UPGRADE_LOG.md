@@ -79,3 +79,8 @@ Spec:
 7. Records: All-time unchanged; per-goal "Best during <goal>" collapsible (closed by default).
 8. UI: less AI-looking, gradients (muted green/teal-blue/purple/orange) as inspiration, no explanatory small texts, no repeated info.
 - 29 Nov v24 published: modes (goal/rest, blue accent in rest), Goal tab with goal cards + start/edit/complete/end, Training tab, Month/Year calendar with goal streaks, goal-agnostic Stats (VO2max + date in header), Records 'Best during <goal>' folds, skipped wording, softer UI text. coach/goal v3 = new schema (sub-20 completed 19:46). insights v8. PHASE 3 DONE.
+
+## Phase 4 (29 Nov): Oura-style redesign
+Done: trial goal "r44" deleted (coach/goal v5 = rest mode, sub-20 completed).
+Spec: (1) rest mode fully blue palette (bg, surfaces, zones, done states), goal mode green; (2) cards on soft gradient tints (Erim's tiles), light numerals, muted labels; (3) past goal cards in old lime accent, black text; tap → goal overview drawer (dates, km, runs, weekly km, bests, final run) with Delete; (4) Goal tab: "add goal" = big empty dashed card with +; (5) Training: always 7 days; rest mode empty days with + → in-app prompt plans that day (sample) into weeks/<monday>; goal pill on each day; (6) Calendar header: year big, month below; Month/Year as 3D icons; 3D icons in nav tabs too.
+- 29 Nov v25 published: theme v2 (blue rest palette incl. zones/done states, tinted gradient surfaces, light numerals), lime past-goal cards (black text) → goal overview drawer with Delete, dashed + add-goal card, 7-day Training with + (in-app plan-a-day via sample → weeks/<monday>), goal pills, calendar year/month title, 3D SVG icons in nav + Month/Year. r44 deleted. PHASE 4 DONE.

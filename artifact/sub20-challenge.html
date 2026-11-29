@@ -1,7 +1,7 @@
 <title>Running Coach</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a training log — sticky header with countdown, one view at a time (Week / Calendar / Stats), a side drawer for run detail. Race-bib numerals for times. */
 :root {
@@ -330,6 +330,136 @@ ul.tips { margin: 0; padding-left: 18px; display: flex; flex-direction: column; 
 .shoe { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .shoe .glyph { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; background: var(--accent-soft); color: var(--accent-strong); flex: none; }
 .empty { text-align: center; padding: 28px 16px; color: var(--fg-2); background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+/* ===================== Theme v2: soft gradient surfaces, two modes ===================== */
+/* Goal mode (sage/green) — light */
+:root {
+  --bg: #eef1ec; --surface: #fbfcfa; --surface-2: #e6ebe3; --line: #d6ddd2; --fg: #141a12; --fg-2: #48533f; --muted: #76816e;
+  --accent: #5d7f2c; --accent-strong: #476422; --accent-soft: #e3ebd3; --accent-ink: #ffffff;
+  --good: #3f8a5c; --warn: #b07a1c; --bad: #b5473b; --easy: #3f6f99; --long: #7a5a9a; --hard: #c0692a; --race: #5d7f2c;
+  --tint1: #3f8a6c; --tint2: #7d8a3c; --tint3: #2e6a78; --tint-amt: 13%;
+  --radius: 18px;
+}
+/* Rest mode (blue) — light */
+:root[data-mode="rest"] {
+  --bg: #edf1f6; --surface: #fbfcfe; --surface-2: #e3e9f1; --line: #d3dce7; --fg: #111823; --fg-2: #415066; --muted: #6e7d90;
+  --accent: #3c6e95; --accent-strong: #2c5779; --accent-soft: #dce7f1; --accent-ink: #ffffff;
+  --good: #3c7fa8; --easy: #3c6e95; --long: #5a68a8; --hard: #b0753a; --race: #3c6e95;
+  --z1: #c9d6e3; --z2: #8fb0cf; --z3: #5f8fbb; --z4: #3d6e9c; --z5: #24486e;
+  --tint1: #2d5f7a; --tint2: #3f5f8f; --tint3: #4a5a8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d100e; --surface: #151a16; --surface-2: #1d241f; --line: #28312a; --fg: #ecf1ea; --fg-2: #adb8a9; --muted: #7e897a;
+    --accent: #b3cf7a; --accent-strong: #cbe29b; --accent-soft: #252f1b; --accent-ink: #10140a;
+    --good: #7cc193; --warn: #e2b35c; --bad: #e48a7f; --easy: #82aad5; --long: #ad93d6; --hard: #e0985e; --race: #b3cf7a;
+    --tint1: #2c7558; --tint2: #6b7a35; --tint3: #285c78; --tint-amt: 30%;
+  }
+  :root:not([data-theme="light"])[data-mode="rest"] {
+    --bg: #0b0f15; --surface: #131922; --surface-2: #1a222d; --line: #253041; --fg: #e8eef5; --fg-2: #a8b5c5; --muted: #788596;
+    --accent: #8fb8d8; --accent-strong: #b5d2ea; --accent-soft: #182635; --accent-ink: #0b0f15;
+    --good: #7fb6dc; --easy: #8fb8d8; --long: #9aa6e0; --hard: #d9a46a; --race: #8fb8d8;
+    --z1: #2b3b4d; --z2: #365c82; --z3: #4f86b4; --z4: #7fb0d8; --z5: #c4e0f5;
+    --tint1: #2d5f7a; --tint2: #3b4f86; --tint3: #3b5c70;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d100e; --surface: #151a16; --surface-2: #1d241f; --line: #28312a; --fg: #ecf1ea; --fg-2: #adb8a9; --muted: #7e897a;
+  --accent: #b3cf7a; --accent-strong: #cbe29b; --accent-soft: #252f1b; --accent-ink: #10140a;
+  --good: #7cc193; --warn: #e2b35c; --bad: #e48a7f; --easy: #82aad5; --long: #ad93d6; --hard: #e0985e; --race: #b3cf7a;
+  --tint1: #2c7558; --tint2: #6b7a35; --tint3: #285c78; --tint-amt: 30%;
+}
+:root[data-theme="dark"][data-mode="rest"] {
+  --bg: #0b0f15; --surface: #131922; --surface-2: #1a222d; --line: #253041; --fg: #e8eef5; --fg-2: #a8b5c5; --muted: #788596;
+  --accent: #8fb8d8; --accent-strong: #b5d2ea; --accent-soft: #182635; --accent-ink: #0b0f15;
+  --good: #7fb6dc; --easy: #8fb8d8; --long: #9aa6e0; --hard: #d9a46a; --race: #8fb8d8;
+  --z1: #2b3b4d; --z2: #365c82; --z3: #4f86b4; --z4: #7fb0d8; --z5: #c4e0f5;
+  --tint1: #2d5f7a; --tint2: #3b4f86; --tint3: #3b5c70;
+}
+:root { --i1: color-mix(in srgb, var(--accent) 60%, #ffffff); --i2: color-mix(in srgb, var(--accent) 75%, #000000); --i3: color-mix(in srgb, var(--accent) 35%, #ffffff); --i4: color-mix(in srgb, var(--accent) 85%, #000000); }
+
+html, body { background: var(--bg); }
+body { background: radial-gradient(900px 520px at 50% -260px, color-mix(in srgb, var(--tint1) 28%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+.top { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(14px); border-bottom: 0; }
+
+/* Surfaces: soft tinted gradients */
+.card, .hero, .stat, .day, .mini, .banner, .cell, .gen {
+  --tint: var(--tint1);
+  background: radial-gradient(130% 120% at 0% 0%, color-mix(in srgb, var(--tint) var(--tint-amt), transparent), transparent 62%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--fg) 7%, transparent);
+  border-radius: var(--radius);
+}
+.grid2 > :nth-child(2n), .statrow > :nth-child(3n+2), .year > :nth-child(2) { --tint: var(--tint2); }
+.statrow > :nth-child(3n), .year > :nth-child(3) { --tint: var(--tint3); }
+.cell { border-radius: 12px; }
+.stat { border-radius: 14px; }
+.day.empty-day { background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--fg) 12%, transparent); min-height: 58px; }
+.day.today { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* Type: light numerals, quieter labels */
+.big { font-weight: 300; font-size: 3.4rem; letter-spacing: -0.01em; }
+.stat .v { font-weight: 400; font-size: 1.7rem; }
+.stat .k { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.78rem; }
+.headval b { font-weight: 400; font-size: 2rem; }
+.week-head .range, .caltitle .yr { font-weight: 600; letter-spacing: 0.005em; }
+.day .km { font-weight: 500; }
+.day .dname { font-weight: 600; }
+.gc-name { font-weight: 600; }
+.gc-stats b { font-weight: 500; }
+.cell .r { font-weight: 500; }
+.tag { letter-spacing: 0.06em; background: color-mix(in srgb, currentColor 14%, transparent); }
+.chip.accent { background: var(--accent-soft); color: var(--accent-strong); }
+.btn { border-radius: 12px; border-color: color-mix(in srgb, var(--fg) 12%, transparent); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.danger { color: var(--bad); }
+.gapbar { height: 6px; background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.gapbar > div { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 50%, transparent), var(--accent)); }
+
+/* Goal cards: past goals keep the original lime, dark text */
+.tone-lime { --t1: #b9dc4a; --t2: #dcf36a; --tink: #12160a; }
+.goallist { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.goalcard { min-height: 170px; border-radius: 22px; box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.5); }
+.goalcard.tone-lime { color: #12160a; background: radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / 0.45), transparent 55%), linear-gradient(155deg, #e1f57a, #b4d846 60%, #9cc43a); }
+.goalcard.tone-lime .gc-status { background: rgb(0 0 0 / 0.08); }
+.goalcard.tone-lime .gc-stats span { opacity: 0.65; }
+.goalcard.static { min-height: 0; box-shadow: none; flex: none; }
+.goalcard.add { align-items: center; justify-content: center; background: transparent; border: 2px dashed color-mix(in srgb, var(--fg) 18%, transparent); box-shadow: none; color: var(--muted); }
+.goalcard.add:hover { border-color: var(--accent); color: var(--accent); }
+.goalcard.add .plus { font-size: 3.2rem; font-weight: 200; line-height: 1; }
+.goallist .goalform { grid-column: 1 / -1; }
+
+/* Goal pills on days */
+.gpill { font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--t1) 30%, transparent); color: var(--fg); white-space: nowrap; }
+.gpill.tone-lime { background: color-mix(in srgb, #b9dc4a 38%, transparent); }
+.plusbtn { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; display: grid; place-items: center; }
+.plusbtn:hover { color: var(--accent); border-color: var(--accent); }
+.runlist { display: flex; flex-direction: column; }
+.runline { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 8px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); background: none; padding: 9px 0; text-align: left; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.runline span:not(:first-child) { text-align: right; }
+.runline:hover { color: var(--accent-strong); }
+
+/* Calendar title + streak text on lime */
+.caltitle .yr { font-family: var(--font-display); font-size: 2.6rem; line-height: 0.95; }
+.caltitle .mo { color: var(--fg-2); font-size: 1rem; margin-top: 2px; }
+.mc.band.tone-lime { background: linear-gradient(180deg, #d3ef62, #b4d846); color: #12160a; }
+.mc.band.tone-lime .km { background: #12160a; }
+.cell.ing.tone-lime { box-shadow: inset 0 3px 0 #b9dc4a; }
+
+/* 3D icons */
+.i3d { width: 24px; height: 24px; flex: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25)); transition: filter 0.15s, opacity 0.15s; }
+[aria-current="false"] .i3d, [aria-pressed="false"] .i3d { filter: saturate(0.2) drop-shadow(0 1px 1px rgb(0 0 0 / 0.2)); opacity: 0.65; }
+.tabs { background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); border-radius: 16px; padding: 4px; }
+.tabs button { display: flex; align-items: center; gap: 7px; border-radius: 12px; padding: 6px 12px; }
+.tabs button[aria-current="page"] { background: var(--surface-2); box-shadow: none; }
+.seg.icons { border-radius: 14px; padding: 4px; background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); }
+.seg.icons button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px; border-radius: 10px; font-size: 0.7rem; }
+.seg.icons button[aria-pressed="true"] { background: var(--surface-2); box-shadow: none; }
+@media (max-width: 640px) {
+  body { padding-bottom: 104px; }
+  .bottom { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 26px; border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(18px); padding: 6px; box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.5); }
+  .bottom button { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.66rem; font-weight: 500; padding: 6px 0; border-radius: 18px; }
+  .bottom button[aria-current="page"] { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+}
 </style>
 
 <header class="top">
@@ -344,6 +474,12 @@ ul.tips { margin: 0; padding-left: 18px; display: flex; flex-direction: column; 
   </div>
 </header>
 
+<svg id="icon-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ig-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--i1)"/><stop offset="1" style="stop-color:var(--i2)"/></linearGradient>
+  <linearGradient id="ig-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--i3)"/><stop offset="1" style="stop-color:var(--i4)"/></linearGradient>
+  <linearGradient id="ig-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.75"/></linearGradient>
+  <radialGradient id="ig-hi" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs></svg>
 <main class="wrap" id="view">
   <div class="empty"><div class="spinner"></div><p>Loading your runs from Garmin…</p></div>
 </main>
@@ -368,7 +504,7 @@ const DEFAULT_GOALS = { current: null, past: [{ id: "sub20-2026", name: "Sub 20 
 let GOALS = DEFAULT_GOALS, MODE = "rest", GOAL, START, RACE, GOAL_S, GOAL_M, GOAL_PACE, GOAL_VDOT, GOAL_DIST;
 const DISTS = [[5000, "5K"], [10000, "10K"], [21097.5, "Half marathon"], [42195, "Marathon"]];
 const distLabel = (m) => DISTS.find(([x]) => Math.abs(x - m) < 1)?.[1] || `${+(m / 1000).toFixed(2)} km`;
-const GOAL_TONES = ["green", "teal", "purple", "orange"];
+const GOAL_TONES = ["lime", "teal", "purple", "orange"];
 function applyGoals(doc) {
   if (doc && doc.distanceM && !("current" in doc)) doc = { current: doc, past: [] };
   GOALS = { current: doc?.current || null, past: Array.isArray(doc?.past) ? doc.past : [] };
@@ -1179,12 +1315,9 @@ function renderWeek() {
   for (let i = 0; i < 7; i++) {
     const d = addDays(wk, i);
     const s = sessions.find((x) => x.date === d);
-    if (MODE === "goal" && plan) { if (d <= RACE) rows.push(dayRow(d, s)); }
-    else rows.push(dayRow(d, s && (s.type !== "rest" || MODE === "goal") ? s : null));
+    rows.push(dayRow(d, s && (s.type !== "rest" || MODE === "goal") ? s : null) || emptyDay(d));
   }
-  const body = rows.join("");
-  if (body.trim()) h += `<section class="days">${body}</section>`;
-  else if (!pendingRuns().length) h += `<div class="empty"><p>${S.store === "ready" || S.store === "local" ? (MODE === "goal" ? "No plan for this week yet." : "No runs this week yet.") : "Loading…"}</p></div>`;
+  h += `<section class="days">${rows.join("")}</section>`;
   return h;
 }
 /** Planned km, with the km actually run next to it once there's a run that day */
@@ -1193,6 +1326,12 @@ function kmCell(s, runs) {
   if (!runs.length) return `<span class="km num">${esc(s.distanceKm)} km</span>`;
   const ran = runs.reduce((a, r) => a + r.km, 0);
   return `<span class="km num">${ran.toFixed(2)} km${s.distanceKm ? `<span class="km-plan"> / ${esc(s.distanceKm)} km</span>` : ""}</span>`;
+}
+function emptyDay(d) {
+  const t = today();
+  const dn = `<div><div class="dname">${DAYS[wday(d)]}</div><div class="ddate">${esc(fdate(d, { day: "numeric", month: "short" }))}</div></div>`;
+  const plus = d >= t ? `<button type="button" class="plusbtn" data-act="plan-day" data-date="${esc(d)}" aria-label="Plan a run on ${esc(fdate(d))}">+</button>` : "";
+  return `<div class="day empty-day${d === t ? " today" : ""}">${dn}<div class="body"><div class="row1">${plus}</div></div></div>`;
 }
 function dayRow(d, s) {
   const t = today();
@@ -1203,15 +1342,15 @@ function dayRow(d, s) {
   const runLine = runs.map((r) => `<div class="done-line">${r.km.toFixed(2)} km · ${fmtT(r.moving)}${isRunning(r) ? " · " + fmtP(r.pace) : " · football"}${S.perf[r.id]?.watts ? " · " + Math.round(S.perf[r.id].watts) + " W" : ""}</div>`).join("");
   const pendLine = pend.map((r) => `<div class="pend-line">${r.km.toFixed(2)} km · ${fmtT(r.moving)} · ${fmtP(r.pace)} · waiting for your log</div>`).join("");
   if (!s) {
-    if (!runs.length && pend.length && MODE === "goal") return `<button type="button" class="day pending${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1">${tag("run")}<span class="title">${esc(pend[0].name)}</span><span class="status pend">To log</span></div>${pendLine}</div></button>`;
+    if (!runs.length && pend.length && MODE === "goal") return `<button type="button" class="day pending${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1">${tag("run")}<span class="title">${esc(pend[0].name)}</span>${goalPill(d)}<span class="status pend">To log</span></div>${pendLine}</div></button>`;
     if (!runs.length) return "";
-    return `<button type="button" class="day done${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1">${tag("run")}<span class="title">${esc(runs[0].name)}</span><span class="km num">${runs[0].km.toFixed(1)} km</span></div>${runLine}</div></button>`;
+    return `<button type="button" class="day done${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1">${tag("run")}<span class="title">${esc(runs[0].name)}</span>${goalPill(d)}<span class="km num">${runs[0].km.toFixed(1)} km</span></div>${runLine}</div></button>`;
   }
   const rest = s.type === "rest" || s.type === "cross";
   const status = runs.length ? `<span class="status done">Done</span>` : pend.length ? `<span class="status pend">To log</span>` : !rest && d < t ? `<span class="status missed">Skipped</span>` : "";
   const state = runs.length ? " done" : pend.length ? " pending" : !rest && d < t ? " missed" : rest ? " rest" : "";
   return `<button type="button" class="day${isToday ? " today" : ""}${state}" data-open="${esc(d)}">${dn}<div class="body">
-    <div class="row1">${tag(s.type)}<span class="title">${esc(s.title)}</span>${status}${kmCell(s, runs.length ? runs : pend)}</div>
+    <div class="row1">${tag(s.type)}<span class="title">${esc(s.title)}</span>${goalPill(d)}${status}${kmCell(s, runs.length ? runs : pend)}</div>
     ${s.details && !rest ? `<div class="details">${esc(s.details)}</div>` : ""}
     ${rest ? "" : targets(s)}${runLine}${pendLine}</div></button>`;
 }
@@ -1224,10 +1363,11 @@ function renderCalendar() {
   const t = today();
   const mode = S.calMode || "month";
   const first = mode === "month" ? (S.calMonth || ymOf(t)) : (S.calYear || monthAdd(ymOf(t), -1));
-  const title = mode === "month" ? fdate(first + "-01", { month: "long", year: "numeric" })
-    : `${fdate(first + "-01", { month: "short" })} – ${fdate(monthAdd(first, 2) + "-01", { month: "short", year: "numeric" })}`;
-  let h = `<div class="week-head"><div class="range">${esc(title)}</div>
-    <div class="calnav"><div class="seg" role="group" aria-label="Calendar view"><button type="button" data-act="cal-mode" data-mode="month" aria-pressed="${mode === "month"}">Month</button><button type="button" data-act="cal-mode" data-mode="year" aria-pressed="${mode === "year"}">Year</button></div>
+  const lastM = monthAdd(first, mode === "month" ? 0 : 2);
+  const y1 = first.slice(0, 4), y2 = lastM.slice(0, 4);
+  const sub = mode === "month" ? fdate(first + "-01", { month: "long" }) : `${fdate(first + "-01", { month: "long" })} – ${fdate(lastM + "-01", { month: "long" })}`;
+  let h = `<div class="week-head"><div class="caltitle"><div class="yr">${y1 === y2 ? y1 : `${y1}–${y2.slice(2)}`}</div><div class="mo">${esc(sub)}</div></div>
+    <div class="calnav"><div class="seg icons" role="group" aria-label="Calendar view"><button type="button" data-act="cal-mode" data-mode="month" aria-pressed="${mode === "month"}">${icon("month")}<span>Month</span></button><button type="button" data-act="cal-mode" data-mode="year" aria-pressed="${mode === "year"}">${icon("year")}<span>Year</span></button></div>
     <button type="button" class="btn small" data-act="cal-step" data-step="-1" aria-label="Previous">‹</button><button type="button" class="btn small" data-act="cal-step" data-step="1" aria-label="Next">›</button></div></div>${banners()}${pendingBanner()}`;
   return h + (mode === "month" ? monthGrid(first, t) : `<div class="year">${[0, 1, 2].map((i) => miniMonth(monthAdd(first, i), t)).join("")}</div>`);
 }
@@ -1493,6 +1633,108 @@ function renderRecords() {
 }
 
 
+/* ---------- 3D-style icons (shared gradients in #icon-defs) ---------- */
+const ICONS = {
+  goal: `<circle cx="16" cy="16" r="13" fill="url(#ig-a)"/><circle cx="16" cy="16" r="8.5" fill="url(#ig-b)"/><circle cx="16" cy="16" r="4" fill="url(#ig-a)"/>`,
+  week: `<rect x="5" y="4" width="22" height="24" rx="6" fill="url(#ig-a)"/><path d="M10 12h12M10 17h12M10 22h7" stroke="url(#ig-c)" stroke-width="2.6" stroke-linecap="round"/>`,
+  calendar: `<rect x="4" y="6" width="24" height="22" rx="6" fill="url(#ig-a)"/><rect x="4" y="6" width="24" height="7" rx="3.5" fill="url(#ig-b)"/><g fill="url(#ig-c)"><circle cx="11" cy="18.5" r="1.8"/><circle cx="16" cy="18.5" r="1.8"/><circle cx="21" cy="18.5" r="1.8"/><circle cx="11" cy="23.5" r="1.8"/><circle cx="16" cy="23.5" r="1.8"/></g><rect x="9.5" y="3" width="3" height="6" rx="1.5" fill="url(#ig-b)"/><rect x="19.5" y="3" width="3" height="6" rx="1.5" fill="url(#ig-b)"/>`,
+  stats: `<rect x="4" y="17" width="6.5" height="11" rx="2.5" fill="url(#ig-b)"/><rect x="12.75" y="11" width="6.5" height="17" rx="2.5" fill="url(#ig-a)"/><rect x="21.5" y="4" width="6.5" height="24" rx="2.5" fill="url(#ig-a)"/>`,
+  records: `<path d="M10 3h4l3 9h-4zM22 3h-4l-3 9h4z" fill="url(#ig-b)"/><circle cx="16" cy="20" r="9" fill="url(#ig-a)"/><circle cx="16" cy="20" r="5" fill="url(#ig-b)"/>`,
+  month: `<rect x="5" y="5" width="22" height="22" rx="6" fill="url(#ig-a)"/><rect x="5" y="5" width="22" height="6" rx="3" fill="url(#ig-b)"/><text x="16" y="23.5" text-anchor="middle" font-size="11" font-weight="700" fill="url(#ig-c)" font-family="system-ui">1</text>`,
+  year: `<rect x="10" y="3" width="18" height="16" rx="5" fill="url(#ig-b)"/><rect x="7" y="7" width="18" height="16" rx="5" fill="url(#ig-b)" opacity="0.9"/><rect x="4" y="11" width="18" height="17" rx="5" fill="url(#ig-a)"/><rect x="4" y="11" width="18" height="5" rx="2.5" fill="url(#ig-b)"/>`,
+};
+const icon = (n) => `<svg class="i3d" viewBox="0 0 32 32" aria-hidden="true">${ICONS[n]}<ellipse cx="13" cy="8" rx="9" ry="4" fill="url(#ig-hi)"/></svg>`;
+function navButtons() {
+  return [["goal", "Goal"], ["week", "Training"], ["calendar", "Calendar"], ["stats", "Stats"], ["records", "Records"]]
+    .map(([v, l]) => `<button type="button" data-view="${v}">${icon(v)}<span>${l}</span></button>`).join("");
+}
+
+/* ---------- Goal pills + goal overview ---------- */
+const goalPill = (d) => { const g = goalOn(d); return g ? `<span class="gpill tone-${g.tone}">${esc(g.name)}</span>` : ""; };
+function bestRows(runs) {
+  const keys = [["Fastest400", "400 m", 400], ["Fastest1k", "1 km", 1000], ["FastestMile", "1 mile", 1609.34], ["Fastest2Mile", "2 miles", 3218.69], ["Fastest5k", "5 km", 5000], ["Fastest10k", "10 km", 10000]];
+  const rows = [];
+  for (const [k, lab, m] of keys) {
+    let b = null;
+    for (const r of runs) { const s = S.perf[r.id]?.best?.[k]; if (s && (!b || s < b.s)) b = { s, r }; }
+    if (b) rows.push({ lab, val: fmtT(b.s), pace: fmtP(b.s / (m / 1000)), r: b.r });
+  }
+  const longest = runs.slice().sort((a, b) => b.km - a.km)[0];
+  if (longest) rows.push({ lab: "Longest run", val: longest.km.toFixed(2) + " km", pace: fmtP(longest.pace), r: longest });
+  return rows;
+}
+const bestTable = (rows) => `<div class="tablewrap"><table><thead><tr><th>Distance</th><th class="r">Time</th><th class="r">Pace</th><th class="r">Run</th></tr></thead><tbody>${rows.map((x) => `<tr data-open="${esc(x.r.date)}"><td>${esc(x.lab)}</td><td class="r"><strong>${x.val}</strong></td><td class="r">${x.pace}</td><td class="r">${esc(fdate(x.r.date, { day: "numeric", month: "short" }))}</td></tr>`).join("")}</tbody></table></div>`;
+function goalDrawer(id) {
+  const g = allGoals().find((x) => x.id === id);
+  if (!g) return `<div class="drawer-head"><h2 id="drawer-title">Goal</h2><button class="btn small x" data-act="close">Close</button></div>`;
+  const runs = S.runs.filter((r) => isRunning(r) && r.date >= g.startDate && r.date <= g.end).sort((a, b) => a.date.localeCompare(b.date));
+  const all = S.runs.filter((r) => r.date >= g.startDate && r.date <= g.end);
+  const km = runs.reduce((a, r) => a + r.km, 0);
+  const days = daysBetween(g.startDate, g.end) + 1;
+  const hard = all.filter(isHardRun).length;
+  const weeks = [];
+  for (let w = monday(g.startDate); w <= monday(g.end); w = addDays(w, 7)) weeks.push({ w, km: runs.filter((r) => r.date >= w && r.date <= addDays(w, 6)).reduce((a, r) => a + r.km, 0), pre: false });
+  const final = g.result?.runId ? S.allRuns.find((r) => r.id === g.result.runId) : null;
+  const diff = g.result ? Math.round(g.result.s - g.targetS) : null;
+  let h = `<div class="drawer-head"><div><div class="eyebrow">${esc(STATUS[g.status] || g.status)} · ${esc(shortRange(g.startDate, g.end))}</div><h2 id="drawer-title">${esc(g.name)}</h2></div><button class="btn small x" data-act="close" aria-label="Close">Close</button></div>`;
+  h += `<section class="goalcard tone-lime static"><div class="gc-stats">
+    ${g.result ? `<div><span>Result</span><b>${fmtT(g.result.s)}</b></div>` : ""}<div><span>Target</span><b>${fmtT(g.targetS)}</b></div>
+    ${diff != null ? `<div><span>vs target</span><b>${diff > 0 ? "+" : "−"}${Math.abs(diff)} s</b></div>` : ""}<div><span>Days</span><b>${days}</b></div></div></section>`;
+  h += `<section class="statrow"><div class="stat"><div class="k">Runs</div><div class="v">${runs.length}</div></div><div class="stat"><div class="k">Distance</div><div class="v">${km.toFixed(0)} km</div></div>
+    <div class="stat"><div class="k">Per week</div><div class="v">${(km / Math.max(1, days / 7)).toFixed(1)} km</div></div><div class="stat"><div class="k">Hard sessions</div><div class="v">${hard}</div></div></section>`;
+  h += `<section class="card"><h3>Weekly km</h3>${chartBars(weeks)}</section>`;
+  if (final) h += `<section class="card"><h3>Final run</h3><button type="button" class="runline" data-open="${esc(final.date)}"><span>${esc(fdate(final.date, { weekday: "short", day: "numeric", month: "short" }))}</span><span>${final.km.toFixed(2)} km</span><span>${fmtT(final.moving)}</span><span>${fmtP(final.pace)}</span></button></section>`;
+  const br = bestRows(runs);
+  if (br.length) h += `<section class="card"><h3>Bests</h3>${bestTable(br)}</section>`;
+  h += `<section class="card"><h3>Runs</h3><div class="runlist">${runs.slice().reverse().map((r) => `<button type="button" class="runline" data-open="${esc(r.date)}"><span>${esc(fdate(r.date, { weekday: "short", day: "numeric", month: "short" }))}</span><span>${r.km.toFixed(1)} km</span><span>${fmtP(r.pace)}</span></button>`).join("")}</div></section>`;
+  h += `<div><button class="btn danger" data-act="delete-goal" data-goal="${esc(g.id)}">Delete goal</button></div>`;
+  return h;
+}
+function deleteGoal(id) {
+  const g = allGoals().find((x) => x.id === id);
+  if (!g || !confirm(`Delete “${g.name}”? Runs stay; only the goal is removed.`)) return;
+  S.drawer = null;
+  writeGoals({ current: GOALS.current?.id === id ? null : GOALS.current, past: GOALS.past.filter((x) => x.id !== id) });
+}
+
+/* ---------- Plan a single day (in-app, via Claude) ---------- */
+function planDrawer(d) {
+  const key = "p-" + d;
+  const s = S.weeks[monday(d)]?.sessions?.find((x) => x.date === d);
+  let h = `<div class="drawer-head"><div><div class="eyebrow">${esc(fdate(d, { weekday: "long", day: "numeric", month: "long" }))}</div><h2 id="drawer-title">Plan a run</h2></div><button class="btn small x" data-act="close" aria-label="Close">Close</button></div>`;
+  if (S.busy?.kind === "plan") return h + busyLine("plan", "Planning…");
+  h += `<section class="card"><textarea id="${key}" data-log="${key}" rows="4" placeholder="e.g. easy 8 km, or something to keep speed ticking over">${esc(S.logDrafts[key] || "")}</textarea>
+    <div class="form-actions"><button class="btn primary" data-act="plan-go" data-date="${esc(d)}" ${S.sample ? "" : "disabled"}>Plan it</button>${s ? `<button class="btn" data-act="plan-clear" data-date="${esc(d)}">Remove planned run</button>` : ""}</div></section>`;
+  if (s) h += `<section class="card"><div class="row1" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tag(s.type)}<strong>${esc(s.title)}</strong>${planKm(s) ? `<span class="mono">${esc(planKm(s).toFixed(1))} km</span>` : ""}</div>${s.details ? `<p>${esc(s.details)}</p>` : ""}${profile(s, true)}${targets(s)}</section>`;
+  return h;
+}
+async function saveDaySession(d, session) {
+  const wk = monday(d);
+  const cur = S.weeks[wk] || { weekStart: wk, sessions: [] };
+  const sessions = cur.sessions.filter((x) => x.date !== d);
+  if (session) sessions.push(session);
+  sessions.sort((a, b) => a.date.localeCompare(b.date));
+  const doc = { ...cur, weekStart: wk, sessions: sessions.map(({ distanceKm, ...x }) => ({ ...x, distanceKm: planKm({ ...x, distanceKm }) })) };
+  S.weeks[wk] = doc; render();
+  if (db) { try { await db.collection("weeks").doc(wk).set(doc); } catch (e) { S.storeErr = "Couldn’t save the plan (" + (e?.code || "error") + ")."; render(); } }
+}
+async function planDay(d) {
+  const ask = (S.logDrafts["p-" + d] || "").trim();
+  if (!ask || !S.sample) return;
+  const prompt = `${COACH()}\n\n${context(monday(d), today())}\n\nThe athlete asks for ONE run on ${d} (${DAYS[wday(d)]}): "${ask}"\nPlan only that day. Follow every coaching rule and format preference above (minimum 5 km, recoveries/jogs in distance, strides and walks in seconds, 10 min stretching at the end of details, 1–3 short tips, no explanations).\nReply with only this JSON:\n{"type":"easy|recovery|long|intervals|tempo|goalpace|run|timetrial","title":"short","details":"one line incl. stretching","shoe":"vomero|cloudmonster|vaporfly","tips":["..."],"segments":[{"label":"Easy","km":5,"pace":[330,360]} or {"kind":"reps|strides","label":"...","reps":5,"work":{"km":1 or "sec":20,"pace":[238,242]},"rest":{"km":0.4 or "sec":60,"pace":[380,420],"label":"Easy jog"},"dropLastRest":true}],"paceMin":0,"paceMax":0,"powerMin":0,"powerMax":0,"hrMin":0,"hrMax":0}\nPaces are seconds per km.`;
+  const ctl = new AbortController();
+  S.busy = { kind: "plan", ctl }; render();
+  try {
+    const o = await S.sample.json(prompt, { cache: false, signal: ctl.signal });
+    const segs = Array.isArray(o?.segments) ? o.segments.filter((g) => g && (g.km || g.reps)) : [];
+    const session = { id: "d-" + d, date: d, type: TYPES[o?.type] ? o.type : "run", title: String(o?.title || "Run").slice(0, 60), details: String(o?.details || ""), shoe: SHOES[o?.shoe] ? o.shoe : "vomero",
+      tips: Array.isArray(o?.tips) ? o.tips.map(String).slice(0, 3) : [], segments: segs, why: "", distanceKm: 0,
+      ...Object.fromEntries(["paceMin", "paceMax", "powerMin", "powerMax", "hrMin", "hrMax"].map((k) => [k, num(o?.[k]) ?? 0])) };
+    S.busy = null; delete S.logDrafts["p-" + d];
+    await saveDaySession(d, session);
+  } catch (e) { S.busy = null; S.sampleErr = sampleMsg(e); render(); }
+}
+
 /* ---------- Goal tab ---------- */
 const hms = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
 const parseHms = (str) => { const p = String(str).trim().split(":").map(Number); if (!p.length || p.some((x) => !isFinite(x) || x < 0)) return null; return p.reduce((a, x) => a * 60 + x, 0) || null; };
@@ -1502,23 +1744,22 @@ function goalCard(g) {
   const days = daysBetween(g.startDate, g.end) + 1;
   const res = g.result?.s;
   const diff = res ? Math.round(res - g.targetS) : null;
-  const tag = g.result?.date ? `button type="button" data-open="${esc(g.result.date)}"` : "div";
-  return `<${tag} class="goalcard tone-${g.tone}">
+  return `<button type="button" class="goalcard tone-lime" data-act="open-goal" data-goal="${esc(g.id)}">
     <div class="gc-top"><span class="gc-status">${esc(STATUS[g.status] || g.status)}</span><span class="gc-dates">${esc(shortRange(g.startDate, g.end))}</span></div>
     <div class="gc-name">${esc(g.name)}</div>
     <div class="gc-stats">
       ${res ? `<div><span>Result</span><b>${fmtT(res)}</b></div>` : ""}
       <div><span>Target</span><b>${fmtT(g.targetS)}</b></div>
       ${diff != null ? `<div><span>vs target</span><b>${diff > 0 ? "+" : "−"}${Math.abs(diff)} s</b></div>` : ""}
-      <div><span>${g.status === "active" ? "Days in" : "Took"}</span><b>${g.status === "active" ? daysBetween(g.startDate, today()) + 1 : days} days</b></div>
-    </div></${tag.split(" ")[0]}>`;
+      <div><span>Took</span><b>${days} days</b></div>
+    </div></button>`;
 }
+const addGoalCard = () => `<button type="button" class="goalcard add" data-act="edit-goal" aria-label="Start a new goal"><span class="plus">+</span></button>`;
 function renderGoal() {
   const past = allGoals().filter((g) => g.status !== "active").reverse();
   if (MODE === "rest") {
-    let h = `<div class="week-head"><div class="range">Goals</div>${S.goalEdit ? "" : `<button class="btn primary" data-act="edit-goal">Start new goal</button>`}</div>${banners()}`;
-    if (S.goalEdit) h += goalForm();
-    if (past.length) h += `<section class="goallist">${past.map(goalCard).join("")}</section>`;
+    let h = `<div class="week-head"><div class="range">Goals</div></div>${banners()}`;
+    h += `<section class="goallist">${S.goalEdit ? goalForm() : addGoalCard()}${past.map(goalCard).join("")}</section>`;
     return h;
   }
   const t = today();
@@ -1563,7 +1804,7 @@ function goalForm() {
       <label>Race day<input id="g-date" type="date" value="${esc(dv("g-date", cur?.date || ""))}"></label>
     </div>
     ${S.goalErr ? `<p class="small" style="color:var(--bad)">${esc(S.goalErr)}</p>` : ""}
-    <div class="form-actions"><button class="btn primary" data-act="save-goal">${cur ? "Save" : "Start goal"}</button>${cur ? `<button class="btn" data-act="end-goal" data-status="completed">Mark completed</button><button class="btn" data-act="end-goal" data-status="ended">End goal</button>` : `<button class="btn" data-act="edit-goal">Cancel</button>`}</div></section>`;
+    <div class="form-actions"><button class="btn primary" data-act="save-goal">${cur ? "Save" : "Start goal"}</button>${cur ? `<button class="btn" data-act="end-goal" data-status="completed">Mark completed</button><button class="btn" data-act="end-goal" data-status="ended">End goal</button><button class="btn danger" data-act="delete-goal" data-goal="${esc(cur.id)}">Delete</button>` : `<button class="btn" data-act="edit-goal">Cancel</button>`}</div></section>`;
 }
 async function writeGoals(doc) {
   applyGoals(doc); applyLogs(); S.goalEdit = false; S.goalErr = null; S.goalDraft = {}; render();
@@ -1602,15 +1843,17 @@ function endGoal(status) {
 
 /* ---------- Drawer: one day / one run ---------- */
 function renderDrawer() {
+  if (S.drawer?.goal) return goalDrawer(S.drawer.goal);
+  if (S.drawer?.plan) return planDrawer(S.drawer.plan);
   const d = S.drawer?.date;
   if (!d) return "";
   const runs = allRunsOn(d);
   const s = S.weeks[monday(d)]?.sessions?.find((x) => x.date === d);
-  let h = `<div class="drawer-head"><div><div class="eyebrow">${esc(fdate(d, { weekday: "long", day: "numeric", month: "long" }))}</div><h2 id="drawer-title">${esc(runs[0]?.name || s?.title || (GOALS.current && d === RACE ? "Race day" : fdate(d, { weekday: "long" })))}</h2></div><button class="btn small x" data-act="close" aria-label="Close">Close</button></div>`;
+  let h = `<div class="drawer-head"><div><div class="eyebrow">${esc(fdate(d, { weekday: "long", day: "numeric", month: "long" }))}</div><h2 id="drawer-title">${esc(runs[0]?.name || s?.title || (GOALS.current && d === RACE ? "Race day" : fdate(d, { weekday: "long" })))}</h2></div><div class="form-actions">${S.drawer.back ? `<button class="btn small" data-act="back">‹ Back</button>` : ""}<button class="btn small x" data-act="close" aria-label="Close">Close</button></div></div>`;
   if (s) {
     h += `<section class="card"><div class="row1" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tag(s.type)}<strong>${esc(s.title)}</strong>${planKm(s) ? `<span class="mono">${esc(planKm(s).toFixed(1))} km</span>` : ""}</div>
       ${s.details ? `<p>${esc(s.details)}</p>` : ""}${profile(s, true, runs[0])}${targets(s)}
-      ${s.tips?.length ? `<div><div class="eyebrow">Tips</div><ul class="tips">${s.tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</section>`;
+      ${s.tips?.length ? `<div><div class="eyebrow">Tips</div><ul class="tips">${s.tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}${d >= today() && !runs.length ? `<div><button class="btn small" data-act="plan-day" data-date="${esc(d)}">Change</button></div>` : ""}</section>`;
   } else if (GOALS.current && d === RACE) {
     h += `<section class="card"><p>Race day: ${esc(GOAL_DIST)} in ${fmtT(GOAL_S)}, about ${fmtP(GOAL_PACE)}.</p></section>`;
   }
@@ -1704,7 +1947,7 @@ document.addEventListener("click", (e) => {
   const v = e.target.closest("[data-view]");
   if (v) { S.view = v.dataset.view; history.replaceState(null, "", "#" + S.view); render(); return; }
   const open = e.target.closest("[data-open]");
-  if (open && !e.target.closest("#drawer")) { S.drawer = { date: open.dataset.open }; render(); return; }
+  if (open) { S.drawer = { date: open.dataset.open, back: e.target.closest("#drawer") ? S.drawer : null }; render(); $("#drawer").scrollTop = 0; return; }
   if (e.target === $("#scrim")) { S.drawer = null; render(); return; }
   const ef = e.target.closest("[data-effort]");
   if (ef) { const id = ef.dataset.run, n = Number(ef.dataset.effort); S.logEffort[id] = S.logEffort[id] === n ? undefined : n; render(); return; }
@@ -1714,6 +1957,12 @@ document.addEventListener("click", (e) => {
   if (a === "close") { S.drawer = null; render(); }
   else if (a === "stop") { S.busy?.ctl?.abort(); }
   else if (a === "dismiss-sample") { S.sampleErr = null; render(); }
+  else if (a === "open-goal") { S.drawer = { goal: act.dataset.goal }; render(); }
+  else if (a === "delete-goal") { deleteGoal(act.dataset.goal); }
+  else if (a === "back") { S.drawer = S.drawer?.back || null; render(); }
+  else if (a === "plan-day") { S.drawer = { plan: act.dataset.date }; render(); }
+  else if (a === "plan-go") { S.sampleErr = null; planDay(act.dataset.date); }
+  else if (a === "plan-clear") { saveDaySession(act.dataset.date, null); }
   else if (a === "cal-mode") { S.calMode = act.dataset.mode; render(); }
   else if (a === "cal-step") { const n = Number(act.dataset.step); if ((S.calMode || "month") === "month") S.calMonth = monthAdd(S.calMonth || ymOf(today()), n); else S.calYear = monthAdd(S.calYear || monthAdd(ymOf(today()), -1), 3 * n); render(); }
   else if (a === "save-note") { saveNote(act.dataset.date); }
@@ -1737,6 +1986,7 @@ document.addEventListener("pointerover", (e) => {
 window.addEventListener("hashchange", () => { let v = location.hash.slice(1); if (v === "progress") v = "stats"; if (["goal", "week", "calendar", "stats", "records"].includes(v)) { S.view = v; render(); } });
 
 /* ================= Boot ================= */
+$("#tabs").innerHTML = navButtons(); $("#bottom").innerHTML = navButtons();
 render();
 (async () => {
   if (!window.claude?.use) { S.stravaLoading = false; S.stravaErr = "Open Running Coach inside claude.ai to load your Garmin runs."; S.store = "local"; lsLoad(); render(); return; }
