@@ -90,3 +90,4 @@ Spec: (1) rest mode fully blue palette (bg, surfaces, zones, done states), goal 
 - 29 Nov: artifact/app-icon.png (1024px, blue rest-mode gradient + white logo) for the phone home-screen shortcut.
 - 29 Nov v30: artifact tab icon set to 'running' (claude.ai generic icon set; custom images not supported).
 - 1 Dec v31: merged runs (db merges/<firstId>; parts, gaps with est. km/time; merged id m-<firstId>; route dashed for gaps). Merged 1 Dec: 25254030913 + 25254166019 + 25254322312, gap ≈1.1 km/471 s → ≈7.6 km.
+- 1 Dec v32: Coach's take only on runs with a planned session that day (isPlanned); no auto-analysis on logging unplanned runs.

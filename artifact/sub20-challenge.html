@@ -642,7 +642,7 @@ async function logRun(run) {
   const entry = { comment, effort, loggedAt: Date.now() };
   S.logs[run.id] = entry; applyLogs(); delete S.logDrafts[run.id]; render();
   if (db) { try { await db.collection("logs").doc(run.id).set(entry); } catch (e) { S.storeErr = "Couldn’t save the log (" + (e?.code || "error") + ")."; render(); } } else lsSave();
-  if (S.sample && S.perf[run.id]) { S.drawer = { date: run.date }; render(); analyse(run); }
+  if (S.sample && S.perf[run.id] && isPlanned(run)) { S.drawer = { date: run.date }; render(); analyse(run); }
 }
 /** Plans live in `weeks/<monday>` — written by Claude in your chat. Run analyses live in `analyses/<runId>`. */
 async function saveAnalysis(id) {
@@ -2050,6 +2050,8 @@ async function saveNote(d) {
   S.notes[d] = entry; delete S.logDrafts["n-" + d]; render();
   if (db) { try { await db.collection("notes").doc(d).set(entry); } catch (e) { S.storeErr = "Couldn’t save the note (" + (e?.code || "error") + ")."; render(); } }
 }
+/** Coach's take only for runs that had a planned session that day. */
+const isPlanned = (r) => { const s = S.weeks[monday(r.date)]?.sessions?.find((x) => x.date === r.date); return !!s && !["rest", "cross"].includes(s.type); };
 function runDetail(r, s) {
   for (const id of r.parts || [r.id]) if (mcp && !S.streams[id] && !streamBusy.has(id)) { const x = runById(id) || r; queueMicrotask(() => loadStream(x)); }
   if (mcp && S.weather[r.id] === undefined) queueMicrotask(() => loadWeather(r));
@@ -2083,6 +2085,7 @@ function runDetail(r, s) {
   if (!isLogged(r)) { if (S.logsReady) h += pendingCard(r); return h; }
   const lg = S.logs[r.id];
   if (lg && (lg.comment || lg.effort)) h += `<section class="card"><div class="eyebrow">Your notes</div>${lg.effort ? `<p class="small">Effort <strong>${esc(lg.effort)}/10</strong></p>` : ""}${lg.comment ? `<p>${esc(lg.comment)}</p>` : ""}</section>`;
+  if (!isPlanned(r)) return h;
   h += `<section class="card" aria-labelledby="an-${esc(r.id)}"><h3 id="an-${esc(r.id)}">Coach’s take</h3>`;
   if (S.busy?.kind === "analyse" && S.busy.runId === r.id) h += busyLine("analyse", "The coach is reviewing this run…");
   else if (a) {
