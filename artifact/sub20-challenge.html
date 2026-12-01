@@ -1460,12 +1460,13 @@ function dayRow(d, s) {
   const pend = pendingOn(d);
   const isToday = d === t;
   const dn = `<div><div class="dname">${DAYS[wday(d)]}</div><div class="ddate">${esc(fdate(d, { day: "numeric", month: "short" }))}</div></div>`;
-  const runLine = runs.map((r) => `<div class="done-line">${r.estKm ? "≈" : ""}${r.km.toFixed(2)} km · ${fmtT(r.moving)}${isRunning(r) ? " · " + fmtP(r.pace) : " · football"}${S.perf[r.id]?.watts ? " · " + Math.round(S.perf[r.id].watts) + " W" : ""}</div>`).join("");
-  const pendLine = pend.map((r) => `<div class="pend-line">${r.km.toFixed(2)} km · ${fmtT(r.moving)} · ${fmtP(r.pace)} · waiting for your log</div>`).join("");
+  const hrOf = (r) => S.perf[r.id]?.avgHr || r.avgHr;
+  const runLine = runs.map((r) => `<div class="done-line">${[fmtT(r.moving), isRunning(r) ? fmtP(r.pace) : "Football", hrOf(r) ? Math.round(hrOf(r)) + " bpm" : null].filter(Boolean).join(" · ")}</div>`).join("");
+  const pendLine = pend.map((r) => `<div class="pend-line">${[fmtT(r.moving), fmtP(r.pace), hrOf(r) ? Math.round(hrOf(r)) + " bpm" : null].filter(Boolean).join(" · ")}</div>`).join("");
   if (!s) {
-    if (!runs.length && pend.length && MODE === "goal") return `<button type="button" class="day pending${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1">${tag("run")}<span class="title">${esc(pend[0].name)}</span>${goalPill(d)}<span class="status pend">To log</span></div>${pendLine}</div></button>`;
+    if (!runs.length && pend.length && MODE === "goal") return `<button type="button" class="day pending${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1"><span class="title">${esc(pend[0].name)}</span>${goalPill(d)}<span class="status pend">To log</span></div>${pendLine}</div></button>`;
     if (!runs.length) return "";
-    return `<button type="button" class="day done${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1">${tag("run")}<span class="title">${esc(runs[0].name)}</span>${goalPill(d)}<span class="km num">${runs[0].km.toFixed(1)} km</span></div>${runLine}</div></button>`;
+    return `<button type="button" class="day done${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1"><span class="title">${esc(runs[0].name)}</span>${goalPill(d)}<span class="km num">${runs[0].estKm ? "≈" : ""}${runs[0].km.toFixed(1)} km</span></div>${runLine}</div></button>`;
   }
   const rest = s.type === "rest" || s.type === "cross";
   const status = runs.length ? `<span class="status done">Done</span>` : pend.length ? `<span class="status pend">To log</span>` : !rest && d < t ? `<span class="status missed">Skipped</span>` : "";
