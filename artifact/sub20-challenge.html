@@ -674,6 +674,10 @@ async function initStore() {
     for (const doc of snap.docs) { const b = doc.data(); if (b) l[doc.id] = b; }
     S.logs = l; if (!snap.metadata.fromCache) S.logsReady = true; applyLogs(); render();
   }, onErr);
+  db.collection("merges").onSnapshot((snap) => {
+    const m = {}; for (const doc of snap.docs) { const b = doc.data(); if (b) m[doc.id] = b; }
+    S.merges = m; if (S.rawRuns) applyMerges(); render();
+  }, onErr);
   db.collection("notes").onSnapshot((snap) => {
     const n = {}; for (const doc of snap.docs) { const b = doc.data(); if (b) n[doc.id] = b; }
     S.notes = n; render();
@@ -756,8 +760,8 @@ async function loadGarmin(refresh = false) {
       if (!pl.has_more) break;
       page = pl.next_page ?? page + 1;
     }
-    S.allRuns = list.filter((a) => G_RUN.includes(a.type) || G_BALL.includes(a.type)).map(mapRun).sort((a, b) => String(a.start).localeCompare(String(b.start)));
-    applyLogs();
+    S.rawRuns = list.filter((a) => G_RUN.includes(a.type) || G_BALL.includes(a.type)).map(mapRun).sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    applyMerges();
     S.stravaLoading = false; render();
     loadFitness();
     await loadPerfs();
@@ -799,7 +803,7 @@ function shoeKm() {
 }
 const FATAL = ["needs_reauth", "server_not_connected", "not_in_manifest", "blocked_by_policy", "approval_required"];
 async function loadPerfs() {
-  const need = S.allRuns.filter((r) => !S.perf[r.id]).reverse(); // newest first
+  const need = (S.rawRuns || S.allRuns).filter((r) => !S.perf[r.id]).reverse(); // newest first
   let i = 0;
   const worker = async () => {
     while (i < need.length) {
@@ -814,6 +818,7 @@ async function loadPerfs() {
         if (S.perf[r.id].cadence) r.cadence = S.perf[r.id].cadence;
         const mv = num(d?.moving_duration_seconds);
         if (mv && r.km) { r.moving = mv; r.pace = mv / r.km; }
+        if (Object.keys(S.merges || {}).length) applyMerges();
         render();
       } catch (e) {
         if (FATAL.includes(e?.code)) { S.stravaErr = garminMsg(e); render(); return; }
@@ -915,16 +920,17 @@ async function loadStream(r) {
 /** Background: read watch files for runs since CONTEXT_FROM that have none stored yet (once per run). */
 async function loadStreams() {
   if (!S.streamsReady) return;
-  for (const r of S.allRuns.slice().reverse()) { if (!S.streams[r.id] && !S.streamErr?.[r.id]) await loadStream(r); }
+  for (const r of (S.rawRuns || S.allRuns).slice().reverse()) { if (!S.streams[r.id] && !S.streamErr?.[r.id]) await loadStream(r); }
 }
 async function loadWeather(r) {
   if (!mcp || S.weather[r.id] !== undefined) return;
   S.weather[r.id] = null;
-  try { const w = await GC("get_activity_weather", { activity_id: Number(r.id) }); if (w && num(w.temperature) != null) { S.weather[r.id] = w; render(); } } catch { /* optional */ }
+  try { const w = await GC("get_activity_weather", { activity_id: Number(r.parts ? r.parts[0] : r.id) }); if (w && num(w.temperature) != null) { S.weather[r.id] = w; render(); } } catch { /* optional */ }
 }
 function routeMap(r) {
-  const pts = S.streams[r.id]?.route;
-  if (!pts || pts.length < 2) return streamBusy.has(r.id) ? `<section class="card routemap"><div class="eyebrow">Route</div><p class="small muted">Reading the watch file…</p></section>` : "";
+  const segs = routeSegs(r);
+  if (!segs) return (r.parts || [r.id]).some((id) => streamBusy.has(id)) ? `<section class="card routemap"><div class="eyebrow">Route</div><p class="small muted">Loading…</p></section>` : "";
+  const pts = segs.flatMap((s) => s.pts);
   const lat0 = pts.reduce((a, p) => a + p[0], 0) / pts.length, kx = Math.cos((lat0 * Math.PI) / 180);
   const xy = pts.map(([la, ln]) => [ln * kx, -la]);
   const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
@@ -933,24 +939,28 @@ function routeMap(r) {
   const sc = Math.min((W - 2 * pad) / Math.max(maxX - minX, 1e-6), (H - 2 * pad) / Math.max(maxY - minY, 1e-6));
   const ox = (W - (maxX - minX) * sc) / 2, oy = (H - (maxY - minY) * sc) / 2;
   const P = xy.map(([x, y]) => [ox + (x - minX) * sc, oy + (y - minY) * sc]);
-  const d = P.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const proj = ([la, ln]) => [ox + (ln * kx - minX) * sc, oy + (-la - minY) * sc];
+  const path = (ps) => ps.map(proj).map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const d = segs.filter((s) => !s.gap).map((s) => path(s.pts)).join(" ");
+  const dg = segs.filter((s) => s.gap).map((s) => path(s.pts)).join(" ");
   const mPerUnit = 111320 / sc, bar = [100, 200, 500, 1000, 2000].find((m) => m / mPerUnit > 50) || 2000;
   const [sx, sy] = P[0], [fx, fy] = P[P.length - 1];
-  return `<section class="card routemap"><div class="prof-head"><span class="eyebrow">Route</span><a class="small" href="https://connect.garmin.com/modern/activity/${esc(r.id)}" target="_blank" rel="noopener">Open in Garmin Connect ↗</a></div>
+  return `<section class="card routemap"><div class="prof-head"><span class="eyebrow">Route</span>${r.parts ? "" : `<a class="small" href="https://connect.garmin.com/modern/activity/${esc(r.id)}" target="_blank" rel="noopener">Open in Garmin Connect ↗</a>`}</div>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Route of this run">
       <rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="var(--surface-2)"/>
       <path d="${d}" fill="none" stroke="var(--surface)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${d}" fill="none" stroke="var(--accent-strong)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${dg ? `<path d="${dg}" fill="none" stroke="var(--accent-strong)" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.8"/>` : ""}
       <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="6" fill="var(--bad)" stroke="var(--surface)" stroke-width="2"/>
       <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="var(--good)" stroke="var(--surface)" stroke-width="2"/>
       <line x1="${W - pad - bar / mPerUnit}" x2="${W - pad}" y1="${H - 12}" y2="${H - 12}" stroke="var(--fg-2)" stroke-width="2"/>
       <text class="ax" x="${W - pad}" y="${H - 17}" text-anchor="end">${bar >= 1000 ? bar / 1000 + " km" : bar + " m"}</text>
     </svg>
-    <div class="legend small"><span><i class="sw" style="background:var(--good);border-radius:50%"></i>Start</span><span><i class="sw" style="background:var(--bad);border-radius:50%"></i>Finish</span><span class="muted">North is up</span></div></section>`;
+    <div class="legend small"><span><i class="sw" style="background:var(--good);border-radius:50%"></i>Start</span><span><i class="sw" style="background:var(--bad);border-radius:50%"></i>Finish</span>${dg ? `<span><i class="sw" style="border-bottom:2px dashed var(--accent-strong);border-radius:0;height:6px"></i>Not recorded</span>` : ""}</div></section>`;
 }
 /** Pace (line) and HR (dashed) over distance. */
 function paceHrChart(r) {
-  const st = S.streams[r.id];
+  const st = seriesOf(r);
   const s = st?.series?.filter((x) => x[1] && x[1] < 900);
   if (!s || s.length < 5) return "";
   const W = 360, H = 170, L = 36, R = 34, T = 12, B = 22;
@@ -972,6 +982,67 @@ function paceHrChart(r) {
     <div class="legend small"><span><i class="sw" style="background:var(--accent)"></i>Pace</span><span><i class="sw" style="border-bottom:2px dashed var(--bad);border-radius:0;height:6px"></i>HR</span><span class="muted">km</span></div></section>`;
 }
 const weatherText = (w) => w ? [w.weather_description, `${Math.round(w.temperature)}°C`, w.wind_speed != null ? `${Math.round(w.wind_speed)} km/h ${String(w.wind_direction_compass || "").toUpperCase()}`.trim() : null, w.humidity_percent != null ? `${w.humidity_percent}% humidity` : null].filter(Boolean).join(" · ") : "";
+
+/* ================= Merged runs (watch split one run into several; db merges/<firstId>) ================= */
+/** Replace the parts of each merge with one run. Parts keep their own perf/streams; the merged run is "m-<firstId>". */
+function applyMerges() {
+  const raw = S.rawRuns || [];
+  const used = new Set();
+  const merged = [];
+  for (const [key, m] of Object.entries(S.merges || {})) {
+    const parts = (m.parts || []).map(String).map((id) => raw.find((r) => r.id === id)).filter(Boolean);
+    if (parts.length < 2) continue;
+    parts.forEach((p) => used.add(p.id));
+    const gapKm = (m.gaps || []).reduce((a, g) => a + (num(g.km) || 0), 0), gapS = (m.gaps || []).reduce((a, g) => a + (num(g.s) || 0), 0);
+    const km = parts.reduce((a, p) => a + p.km, 0) + gapKm, moving = parts.reduce((a, p) => a + p.moving, 0) + gapS;
+    const hrT = parts.filter((p) => p.avgHr).reduce((a, p) => a + p.moving, 0);
+    merged.push({ ...parts[0], id: "m-" + key, name: m.name || parts[0].name, km, moving, elapsed: moving, pace: km ? moving / km : undefined,
+      elev: parts.reduce((a, p) => a + (p.elev || 0), 0), avgHr: hrT ? parts.reduce((a, p) => a + (p.avgHr || 0) * p.moving, 0) / hrT : undefined,
+      maxHr: Math.max(...parts.map((p) => p.maxHr || 0)) || undefined, parts: parts.map((p) => p.id), gaps: m.gaps || [], estKm: gapKm });
+  }
+  S.allRuns = [...raw.filter((r) => !used.has(r.id)), ...merged].sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  for (const r of merged) mergedPerf(r);
+  applyLogs();
+}
+const runById = (id) => (S.rawRuns || []).find((r) => r.id === id);
+/** Perf for a merged run, built from its parts once they're all loaded. */
+function mergedPerf(r) {
+  const ps = r.parts.map((id) => S.perf[id]);
+  if (ps.some((p) => !p)) return;
+  const parts = r.parts.map(runById);
+  const w = (f) => { let s = 0, t = 0; ps.forEach((p, i) => { const v = f(p); if (num(v) != null) { s += v * parts[i].moving; t += parts[i].moving; } }); return t ? s / t : undefined; };
+  const laps = [];
+  ps.forEach((p, i) => { laps.push(...p.laps); const g = r.gaps.find((x) => x.after === i); if (g) laps.push({ m: g.km * 1000, t: g.s, est: true }); });
+  const best = {};
+  for (const p of ps) for (const [k, v] of Object.entries(p.best || {})) if (!best[k] || v < best[k]) best[k] = v;
+  const zones = [1, 2, 3, 4, 5].map((z) => ({ zone: z, secs: ps.reduce((a, p) => a + (p.zones?.find((x) => x.zone === z)?.secs || 0), 0) }));
+  S.perf[r.id] = { hasHr: ps.some((p) => p.hasHr), avgHr: r.avgHr, maxHr: Math.max(...ps.map((p) => p.maxHr || 0)) || undefined, watts: w((p) => p.watts), np: w((p) => p.np),
+    cadence: w((p) => p.cadence), strideCm: w((p) => p.strideCm), gctMs: w((p) => p.gctMs), voCm: w((p) => p.voCm), teLabel: ps[ps.length - 1].teLabel, zones, best, laps };
+  if (S.perf[r.id].cadence) r.cadence = S.perf[r.id].cadence;
+}
+/** Route as segments: solid for recorded parts, dashed for estimated gaps. */
+function routeSegs(r) {
+  if (!r.parts) { const p = S.streams[r.id]?.route; return p && p.length > 1 ? [{ pts: p }] : null; }
+  const segs = [];
+  for (const [i, id] of r.parts.entries()) {
+    const p = S.streams[id]?.route; if (!p || p.length < 2) return null;
+    const prev = segs[segs.length - 1]?.pts;
+    if (prev) { const a = prev[prev.length - 1], b = p[0]; segs.push({ pts: [a, b], gap: !!r.gaps.find((g) => g.after === i - 1) }); }
+    segs.push({ pts: p });
+  }
+  return segs;
+}
+/** Pace/HR series for merged runs: parts joined, km offset by each part (and gap). */
+function seriesOf(r) {
+  if (!r.parts) return S.streams[r.id];
+  let off = 0; const series = [];
+  for (const [i, id] of r.parts.entries()) {
+    const st = S.streams[id]; if (!st?.series) return null;
+    series.push(...st.series.map(([k, p, h]) => [+(k + off).toFixed(2), p, h]));
+    off += runById(id).km + (r.gaps.find((g) => g.after === i)?.km || 0);
+  }
+  return { series, drift: null };
+}
 
 /* ================= Analytics ================= */
 /** A challenge run counts only once you've logged it. Runs before the challenge count automatically. */
@@ -1389,7 +1460,7 @@ function dayRow(d, s) {
   const pend = pendingOn(d);
   const isToday = d === t;
   const dn = `<div><div class="dname">${DAYS[wday(d)]}</div><div class="ddate">${esc(fdate(d, { day: "numeric", month: "short" }))}</div></div>`;
-  const runLine = runs.map((r) => `<div class="done-line">${r.km.toFixed(2)} km · ${fmtT(r.moving)}${isRunning(r) ? " · " + fmtP(r.pace) : " · football"}${S.perf[r.id]?.watts ? " · " + Math.round(S.perf[r.id].watts) + " W" : ""}</div>`).join("");
+  const runLine = runs.map((r) => `<div class="done-line">${r.estKm ? "≈" : ""}${r.km.toFixed(2)} km · ${fmtT(r.moving)}${isRunning(r) ? " · " + fmtP(r.pace) : " · football"}${S.perf[r.id]?.watts ? " · " + Math.round(S.perf[r.id].watts) + " W" : ""}</div>`).join("");
   const pendLine = pend.map((r) => `<div class="pend-line">${r.km.toFixed(2)} km · ${fmtT(r.moving)} · ${fmtP(r.pace)} · waiting for your log</div>`).join("");
   if (!s) {
     if (!runs.length && pend.length && MODE === "goal") return `<button type="button" class="day pending${isToday ? " today" : ""}" data-open="${esc(d)}">${dn}<div class="body"><div class="row1">${tag("run")}<span class="title">${esc(pend[0].name)}</span>${goalPill(d)}<span class="status pend">To log</span></div>${pendLine}</div></button>`;
@@ -1980,13 +2051,14 @@ async function saveNote(d) {
   if (db) { try { await db.collection("notes").doc(d).set(entry); } catch (e) { S.storeErr = "Couldn’t save the note (" + (e?.code || "error") + ")."; render(); } }
 }
 function runDetail(r, s) {
-  if (mcp && !S.streams[r.id] && !streamBusy.has(r.id)) queueMicrotask(() => loadStream(r));
+  for (const id of r.parts || [r.id]) if (mcp && !S.streams[id] && !streamBusy.has(id)) { const x = runById(id) || r; queueMicrotask(() => loadStream(x)); }
   if (mcp && S.weather[r.id] === undefined) queueMicrotask(() => loadWeather(r));
   const pf = S.perf[r.id];
   const wp = workPace(r, s);
   const a = S.analyses[r.id];
   let h = `<section class="statrow">
-    <div class="stat"><div class="k">Distance</div><div class="v">${r.km.toFixed(2)} km</div></div>
+    <div class="stat"><div class="k">Distance</div><div class="v">${r.estKm ? "≈" : ""}${r.km.toFixed(2)} km</div></div>
+    ${r.estKm ? `<div class="stat"><div class="k">Not recorded</div><div class="v">≈${r.estKm.toFixed(1)} km</div></div>` : ""}
     <div class="stat"><div class="k">Time</div><div class="v">${fmtT(r.moving)}</div></div>
     ${isRunning(r) ? `<div class="stat"><div class="k">Avg pace</div><div class="v">${fmtT(r.pace)}</div></div>` : r.effort ? `<div class="stat"><div class="k">Rel. effort</div><div class="v">${Math.round(r.effort)}</div></div>` : ""}
     ${wp ? `<div class="stat"><div class="k">Work pace</div><div class="v">${fmtT(wp)}</div></div>` : ""}
